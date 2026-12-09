@@ -9,7 +9,7 @@ import numpy as np
 
 from .mathutil import normalize
 
-KIND_DIFFUSE, KIND_METAL, KIND_GLASS, KIND_EMIT, KIND_CHECKER = range(5)
+KIND_DIFFUSE, KIND_METAL, KIND_GLASS, KIND_EMIT, KIND_CHECKER, KIND_PLASTIC = range(6)
 
 _KIND_BY_NAME = {
     "diffuse": KIND_DIFFUSE,
@@ -17,6 +17,7 @@ _KIND_BY_NAME = {
     "glass": KIND_GLASS,
     "emit": KIND_EMIT,
     "checker": KIND_CHECKER,
+    "plastic": KIND_PLASTIC,
 }
 
 
@@ -38,6 +39,7 @@ def compile_scene(scene: dict) -> dict:
     ior = np.full(count, 1.5, dtype=np.float32)
     emit = np.zeros((count, 3), dtype=np.float32)
     scale = np.ones(count, dtype=np.float32)
+    f0 = np.full(count, 0.04, dtype=np.float32)
 
     for name, mat in materials.items():
         i = index[name]
@@ -52,6 +54,9 @@ def compile_scene(scene: dict) -> dict:
             ior[i] = float(mat.get("ior", 1.5))
         elif mat["type"] == "emit":
             emit[i] = _v3(mat.get("emission", (10, 10, 10)))
+        elif mat["type"] == "plastic":
+            albedo[i] = _v3(mat.get("albedo", (0.8, 0.8, 0.8)))
+            f0[i] = float(mat.get("f0", 0.04))
         elif mat["type"] == "checker":
             albedo[i] = _v3(mat.get("a", (0.9, 0.9, 0.9)))
             albedo_b[i] = _v3(mat.get("b", (0.1, 0.1, 0.1)))
@@ -71,6 +76,9 @@ def compile_scene(scene: dict) -> dict:
             prims.append(("plane", (_v3(p["p"]), normalize(_v3(p["n"])), b), mat))
         elif t == "box":
             prims.append(("box", (_v3(p["lo"]), _v3(p["hi"])), mat))
+        elif t == "poly":
+            planes = np.asarray(p["planes"], dtype=np.float32).reshape(-1, 4)
+            prims.append(("poly", (planes,), mat))
         elif t == "rect":
             prims.append(("rect", (_v3(p["c"]), int(p["axis"]),
                                    np.float32(p["hu"]), np.float32(p["hv"])), mat))
@@ -136,7 +144,7 @@ def compile_scene(scene: dict) -> dict:
         "lights": lights,
         "mats": {
             "kind": kind, "albedo": albedo, "albedo_b": albedo_b,
-            "fuzz": fuzz, "ior": ior, "emit": emit, "scale": scale,
+            "fuzz": fuzz, "ior": ior, "emit": emit, "scale": scale, "f0": f0,
         },
         "camera": camera,
         "sky": sky_c,
@@ -144,6 +152,7 @@ def compile_scene(scene: dict) -> dict:
         "background": _v3(scene.get("background", (0.0, 0.0, 0.0))),
         "exposure": float(scene.get("exposure", 1.0)),
         "firefly_clamp": float(scene.get("firefly_clamp", 0.0)),
+        "use_nee": bool(scene.get("nee", True)),
     }
 
 

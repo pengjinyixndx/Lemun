@@ -12,6 +12,10 @@ from .render import render
 
 
 def load_scene(path: str) -> dict:
+    path = os.path.abspath(path)
+    scene_dir = os.path.dirname(path)
+    if scene_dir not in sys.path:          # 允许场景文件 import 同目录的辅助模块
+        sys.path.insert(0, scene_dir)
     spec = importlib.util.spec_from_file_location("lumen_scene", path)
     if spec is None or spec.loader is None:
         raise SystemExit(f"cannot load scene: {path}")

@@ -19,7 +19,8 @@ from .mathutil import (
     uniform_sphere,
 )
 from .scene import (
-    KIND_CHECKER, KIND_DIFFUSE, KIND_EMIT, KIND_GLASS, KIND_METAL, sky_color,
+    KIND_CHECKER, KIND_DIFFUSE, KIND_EMIT, KIND_GLASS, KIND_METAL,
+    KIND_PLASTIC, sky_color,
 )
 
 
@@ -110,7 +111,7 @@ def trace(o: np.ndarray, d: np.ndarray, packed: dict, rng: np.random.Generator) 
     max_depth = packed["max_depth"]
     mat_of_prim = packed["mat_of_prim"]
     nee_light = packed["nee_light"]
-    has_lights = packed["lights"]["count"] > 0
+    has_lights = packed["lights"]["count"] > 0 and packed.get("use_nee", True)
 
     n = o.shape[0]
     radiance = np.zeros((n, 3), dtype=np.float32)
@@ -160,7 +161,10 @@ def trace(o: np.ndarray, d: np.ndarray, packed: dict, rng: np.random.Generator) 
         if np.any(em):
             sel = hi[em]
             ph_em = ph[em]
-            add = specular[sel] | (~nee_light[ph_em])
+            if has_lights:
+                add = specular[sel] | (~nee_light[ph_em])
+            else:
+                add = np.ones(sel.size, dtype=bool)   # 没开 NEE 时直接看到就算
             sel = sel[add]
             if sel.size:
                 radiance[sel] += throughput[sel] * mats["emit"][mat_of_prim[ph[em]][add]]
@@ -228,6 +232,26 @@ def trace(o: np.ndarray, d: np.ndarray, packed: dict, rng: np.random.Generator) 
             o[sel] = p[gla] + ndir * EPS
             d[sel] = ndir
             specular[sel] = True
+
+        # ---- 塑料：菲涅尔决定这一次走镜面还是漫反射
+        pla = kind == KIND_PLASTIC
+        if np.any(pla):
+            sel = hi[pla]
+            m_pla = mat_id[pla]
+            dp = d[hi][pla]
+            n_face = face[pla]
+            cos_i = np.clip(-np.einsum("ni,ni->n", dp, n_face), 0.0, 1.0)
+            f0 = mats["f0"][m_pla]
+            fres = f0 + (1.0 - f0) * (1.0 - cos_i) ** 5
+            is_spec = rng.random(sel.size) < fres
+            rdir = reflect(dp, n_face)
+            ddir = cosine_hemisphere(n_face, rng)
+            ndir = np.where(is_spec[:, None], rdir, ddir)
+            alb = mats["albedo"][m_pla]
+            throughput[sel] *= np.where(is_spec[:, None], np.float32(1.0), alb)
+            o[sel] = p[pla] + ndir * EPS
+            d[sel] = ndir
+            specular[sel] = is_spec
 
     return radiance
 

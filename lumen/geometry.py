@@ -84,6 +84,39 @@ def rect(o, d, center, axis, half_u, half_v):
     return t, n
 
 
+def poly(o, d, planes):
+    """Convex polyhedron = intersection of half-spaces ``n·x + d <= 0``.
+
+    ``planes`` is a (K, 4) array.  Handles rays that start inside the solid.
+    """
+    normals = planes[:, :3]
+    offsets = planes[:, 3]
+    denom = d @ normals.T                    # (N, K)
+    num = o @ normals.T + offsets            # (N, K)
+    parallel = np.abs(denom) < 1e-9
+    outside = np.any(parallel & (num > 0.0), axis=1)      # ray misses for sure
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = -num / denom
+
+    enter = denom < 0.0
+    t_enter = np.where(enter & ~parallel, t, -INF).max(axis=1)
+    i_enter = np.where(enter & ~parallel, t, -INF).argmax(axis=1)
+    t_exit = np.where((~enter) & ~parallel, t, INF).min(axis=1)
+    i_exit = np.where((~enter) & ~parallel, t, INF).argmin(axis=1)
+
+    hit = (~outside) & (t_exit > np.maximum(t_enter, EPS))
+    from_in = t_enter <= EPS
+    t_hit = np.where(from_in, t_exit, t_enter)
+    valid = hit & (t_hit > EPS)
+
+    idx = np.where(from_in, i_exit, i_enter)
+    n = normals[idx]
+    n = np.where((np.einsum("ni,ni->n", n, d) > 0.0)[:, None], -n, n)
+    t = np.where(valid, t_hit, INF)
+    return t, n
+
+
 def intersect(o, d, prim):
     """Dispatch on the compiled primitive tuple ``(kind, params, mat)``."""
     kind, params = prim[0], prim[1]
@@ -95,6 +128,8 @@ def intersect(o, d, prim):
         return box(o, d, params[0], params[1])
     if kind == "rect":
         return rect(o, d, params[0], params[1], params[2], params[3])
+    if kind == "poly":
+        return poly(o, d, params[0])
     raise ValueError(f"unknown primitive {kind!r}")
 
 

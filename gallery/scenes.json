@@ -7,17 +7,17 @@
     "height": 600,
     "spp": 200,
     "workers": 24,
-    "seconds": 61.7
+    "seconds": 56.8
   },
   {
     "name": "cornell",
     "title": "康奈尔盒",
-    "desc": "红色和绿色的墙面把光“渗”到白色地板上——全局光照的经典验证",
+    "desc": "红绿墙把颜色渗到白地板上——全局光照的经典验证",
     "width": 800,
     "height": 600,
     "spp": 200,
     "workers": 24,
-    "seconds": 122.4
+    "seconds": 114.7
   },
   {
     "name": "neon",
@@ -25,8 +25,18 @@
     "desc": "暗场里的两条发光灯管，金属球把它们映在地面上",
     "width": 800,
     "height": 600,
+    "spp": 160,
+    "workers": 24,
+    "seconds": 30.4
+  },
+  {
+    "name": "chart",
+    "title": "材质图",
+    "desc": "十一个物体：漫反射、塑料、金/铜/粗金属、玻璃、发光、棱柱、八面体",
+    "width": 900,
+    "height": 320,
     "spp": 200,
     "workers": 24,
-    "seconds": 68.3
+    "seconds": 83.3
   }
 ]

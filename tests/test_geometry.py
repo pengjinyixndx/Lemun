@@ -8,7 +8,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from lumen.geometry import box, hit_scene, plane, rect, sphere
+from lumen.geometry import box, hit_scene, plane, poly, rect, sphere
 from lumen.render import camera_rays, render, trace
 from lumen.scene import compile_scene
 
@@ -119,6 +119,30 @@ def test_render_small_is_finite():
     assert img.shape == (12, 16, 3)
     assert np.all(np.isfinite(img))
     assert img.max() > 0
+
+
+def test_poly_box_matches_box():
+    """凸多面体的盒子定义应当和内置 box 求交结果一致。"""
+    from scenes.solids import box as box_planes
+
+    planes = np.asarray(box_planes((1.0, 1.0, 1.0)), dtype=np.float32)
+    o, d = _rays([[0, 0, -5], [0.5, 0.5, -5], [3, 0, -5]],
+                 [[0, 0, 1], [0, 0, 1], [0, 0, 1]])
+    t_box, _ = box(o, d, np.array([-1, -1, -1], np.float32), np.array([1, 1, 1], np.float32))
+    t_poly, n = poly(o, d, planes)
+    assert np.allclose(np.where(np.isfinite(t_box), t_box, 0),
+                       np.where(np.isfinite(t_poly), t_poly, 0), atol=1e-4)
+    assert np.isinf(t_poly[2])          # 第三条射线打空
+    assert abs(np.dot(n[0], d[0])) > 0.99
+
+
+def test_poly_ray_starts_inside():
+    from scenes.solids import octahedron
+
+    planes = np.asarray(octahedron(1.0), dtype=np.float32)
+    o, d = _rays([[0, 0, 0]], [[0, 0, 1]])
+    t, n = poly(o, d, planes)
+    assert abs(t[0] - 1.0) < 1e-3       # 从内部射出，取出口
 
 
 if __name__ == "__main__":

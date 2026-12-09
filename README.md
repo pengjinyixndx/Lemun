@@ -45,6 +45,27 @@
 
 ![霓虹](gallery/img/neon.png)
 
+### 材质图：一个渲染器能做什么
+
+十一个物体排成一排：漫反射、塑料、镜面金、铜、粗金属、玻璃、自发光，还有六棱柱和八面体（凸多面体图元）。
+
+![材质图](gallery/img/chart.png)
+
+### 技术对比：同一个场景，开关一个技术
+
+| | |
+|---|---|
+| ![NEE](gallery/compare_nee.png) | ![景深](gallery/compare_dof.png) |
+| **直接光采样**：左边关掉 NEE，只能等光线随机撞上光源，96 采样下全是噪点 | **景深**：左边光圈 0（全清晰），右边光圈 0.14 |
+| ![深度](gallery/compare_depth.png) | |
+| **路径深度**：左边只算一次弹射，右边让光在场景里一直反弹 | |
+
+### 转盘：围着静物转一圈
+
+![转盘](gallery/turntable.gif)
+
+每一帧都是独立渲染的，不是对一张图做变形。
+
 ### 收敛过程
 
 同一场景、同一视角，每像素采样数从 1 增加到 256。噪点不是"降噪"降掉的，是平均出来的。
@@ -98,8 +119,8 @@ SCENE = {
 }
 ```
 
-支持的图元：`sphere`、`plane`（可加 bounds）、`box`、`rect`（轴对齐矩形）。
-支持的材质：`diffuse`、`metal`、`glass`、`emit`、`checker`。
+支持的图元：`sphere`、`plane`（可加 bounds）、`box`、`rect`（轴对齐矩形）、`poly`（任意凸多面体，用半空间平面定义）。
+支持的材质：`diffuse`、`plastic`、`metal`、`glass`、`emit`、`checker`。
 
 ---
 
@@ -109,9 +130,10 @@ SCENE = {
 
 | 场景 | 分辨率 | 采样 | 用时 |
 |---|---|---|---|
-| 静物 | 800×600 | 200 spp | 62 s |
-| 康奈尔盒 | 800×600 | 200 spp | 122 s |
-| 霓虹 | 800×600 | 200 spp | 68 s |
+| 静物 | 800×600 | 200 spp | 57 s |
+| 康奈尔盒 | 800×600 | 200 spp | 115 s |
+| 霓虹 | 800×600 | 160 spp | 30 s |
+| 材质图 | 900×320 | 200 spp | 83 s |
 
 平均每个采样约 0.3–0.6 秒（整张图 48 万个像素）。降一半采样数就快一倍，代价是噪点翻倍。
 
@@ -200,10 +222,12 @@ lumen/
 ├── scenes/
 │   ├── stilllife.py    静物
 │   ├── cornell.py      康奈尔盒
-│   └── neon.py         霓虹
-├── scripts/render_gallery.py   一键渲染画廊
-├── tests/test_geometry.py      9 个测试
-└── gallery/                    成图与 index.html
+│   ├── neon.py         霓虹
+│   ├── chart.py        材质图
+│   └── solids.py       凸多面体工具（棱柱 / 八面体 / 金字塔）
+├── scripts/render_gallery.py   一键渲染画廊（成图 + 对比 + 转盘 + HTML）
+├── tests/test_geometry.py      11 个测试
+└── gallery/                    成图、对比图、转盘 GIF、index.html
 ```
 
 ---
