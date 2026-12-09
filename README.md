@@ -76,21 +76,24 @@
 
 ## 快速开始
 
-```bash
-pip install numpy pillow
-git clone <this repo>
-cd lumen
+### 最省事：双击（Windows）
 
-# 渲染一张图
+| 双击这个 | 会发生什么 |
+|---|---|
+| **渲染一张图.bat** | 渲染静物，约 10 秒，然后自动打开图片 |
+| **渲染我的场景.bat** | 渲染 `scenes/my_scene.py` —— 改这个文件就能自定义画面 |
+| **打开画廊.bat** | 打开已经渲染好的作品页 |
+
+> 前提：装了 Python 和 `pip install numpy pillow`。批处理跑完会停住（`pause`），方便你看输出。
+
+### 命令行
+
+```bash
 python -m lumen.cli --scene scenes/stilllife.py --out out/stilllife.png \
     --width 800 --height 600 --spp 200
-
-# 或者装成命令
-pip install -e .
-lumen --scene scenes/cornell.py --out out/cornell.png --spp 400
 ```
 
-参数说明：
+参数：
 
 | 参数 | 含义 | 默认 |
 |---|---|---|
@@ -121,6 +124,20 @@ SCENE = {
 
 支持的图元：`sphere`、`plane`（可加 bounds）、`box`、`rect`（轴对齐矩形）、`poly`（任意凸多面体，用半空间平面定义）。
 支持的材质：`diffuse`、`plastic`、`metal`、`glass`、`emit`、`checker`。
+
+**不想从零写？** 直接改 `scenes/my_scene.py`：每个字段都有中文注释，文件开头还列了四个"马上能试的改动"（换颜色、加一个球、调光、开景深）。
+
+**在 Python 里调用**：
+
+```python
+from lumen.cli import load_scene
+from lumen.render import render
+from lumen.imaging import save_png
+
+scene = load_scene("scenes/stilllife.py")
+image = render(scene, 400, 300, spp=32)      # 返回 (H, W, 3) 的线性浮点图
+save_png("out/api.png", image, scene.get("exposure", 1.0))
+```
 
 ---
 
