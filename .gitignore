@@ -1,0 +1,20 @@
+# byte-compiled
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# renders and scratch output
+out/
+gallery_render.log
+
+# virtualenvs
+.venv/
+venv/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

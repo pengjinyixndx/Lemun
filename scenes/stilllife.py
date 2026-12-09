@@ -1,0 +1,46 @@
+"""静物习作：深色磨砂地面 + 三种材质球体。"""
+
+SCENE = {
+    "name": "stilllife",
+    "max_depth": 9,
+    "firefly_clamp": 7.0,
+    "exposure": 1.1,
+    "camera": {
+        "from": [0.0, 1.25, 5.2],
+        "at": [0.0, 0.55, 0.0],
+        "vfov": 33.0,
+        "aperture": 0.045,
+        "focus": 5.2,
+    },
+    "sky": {
+        "zenith": [0.16, 0.20, 0.34],
+        "horizon": [0.42, 0.43, 0.50],
+        "ground": [0.03, 0.03, 0.035],
+        "sun_dir": [0.35, 0.75, 0.45],
+        "sun_color": [1.0, 0.92, 0.78],
+        "sun_power": 180.0,
+        "sun_gain": 3.0,
+    },
+    "materials": {
+        "floor": {"type": "metal", "albedo": [0.30, 0.30, 0.33], "fuzz": 0.12},
+        "glass": {"type": "glass", "ior": 1.52, "tint": [0.96, 1.0, 0.98]},
+        "gold": {"type": "metal", "albedo": [1.0, 0.75, 0.32], "fuzz": 0.04},
+        "silver": {"type": "metal", "albedo": [0.90, 0.92, 0.95], "fuzz": 0.02},
+        "red": {"type": "diffuse", "albedo": [0.78, 0.16, 0.13]},
+        "bone": {"type": "diffuse", "albedo": [0.87, 0.84, 0.77]},
+        "teal": {"type": "diffuse", "albedo": [0.10, 0.36, 0.38]},
+        "softbox": {"type": "emit", "emission": [12.0, 11.2, 9.8]},
+        "rim": {"type": "emit", "emission": [2.2, 2.6, 3.4]},
+    },
+    "primitives": [
+        {"type": "plane", "p": [0, 0, 0], "n": [0, 1, 0], "mat": "floor",
+         "bounds": [[-30, 0, -30], [30, 0, 30]]},
+        {"type": "sphere", "c": [-1.35, 0.66, 0.10], "r": 0.66, "mat": "glass"},
+        {"type": "sphere", "c": [0.02, 0.58, 0.62], "r": 0.58, "mat": "gold"},
+        {"type": "sphere", "c": [1.30, 0.50, -0.05], "r": 0.50, "mat": "red"},
+        {"type": "sphere", "c": [2.18, 0.27, 0.92], "r": 0.27, "mat": "silver"},
+        {"type": "sphere", "c": [-2.26, 0.30, 0.86], "r": 0.30, "mat": "bone"},
+        {"type": "sphere", "c": [-0.70, 0.22, 1.45], "r": 0.22, "mat": "teal"},
+        {"type": "rect", "c": [0, 3.9, 0.3], "axis": 1, "hu": 2.8, "hv": 2.8, "mat": "softbox"},
+    ],
+}

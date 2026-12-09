@@ -1,0 +1,32 @@
+[
+  {
+    "name": "stilllife",
+    "title": "静物",
+    "desc": "玻璃 · 金属 · 哑光，磨砂地面上的三种材质",
+    "width": 800,
+    "height": 600,
+    "spp": 200,
+    "workers": 24,
+    "seconds": 61.7
+  },
+  {
+    "name": "cornell",
+    "title": "康奈尔盒",
+    "desc": "红色和绿色的墙面把光“渗”到白色地板上——全局光照的经典验证",
+    "width": 800,
+    "height": 600,
+    "spp": 200,
+    "workers": 24,
+    "seconds": 122.4
+  },
+  {
+    "name": "neon",
+    "title": "霓虹",
+    "desc": "暗场里的两条发光灯管，金属球把它们映在地面上",
+    "width": 800,
+    "height": 600,
+    "spp": 200,
+    "workers": 24,
+    "seconds": 68.3
+  }
+]
