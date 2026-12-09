@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Studio — 路径追踪工作台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">◐</div>
+    <div>
+      <h1>Lumen Studio</h1>
+      <p>选场景 · 调参数 · 看它一点一点变干净</p>
+    </div>
+  </div>
+  <div class="status" id="status">就绪</div>
+</header>
+
+<main class="workspace">
+  <section class="viewer">
+    <div class="frame">
+      <img id="preview" alt="渲染结果">
+      <div class="placeholder" id="placeholder">
+        <p>还没有渲染</p>
+        <span>右边选好参数，点「开始渲染」</span>
+      </div>
+      <div class="busy" id="busy"><i></i><span>渲染中…</span></div>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progress"></div></div>
+    <div class="viewer-meta" id="viewer-meta">—</div>
+  </section>
+
+  <aside class="controls">
+    <div class="group">
+      <label class="field">
+        <span>场景</span>
+        <select id="scene"></select>
+      </label>
+      <p class="desc" id="scene-desc"></p>
+    </div>
+
+    <div class="group">
+      <label class="field">
+        <span>分辨率</span>
+        <select id="size">
+          <option value="320x240">320 × 240（最快）</option>
+          <option value="480x360" selected>480 × 360</option>
+          <option value="640x480">640 × 480</option>
+          <option value="800x600">800 × 600（最慢）</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="group">
+      <label class="field">
+        <span>采样数 <b id="spp-val">64</b></span>
+        <input type="range" id="spp" min="8" max="256" step="8" value="64">
+      </label>
+      <p class="desc">采样越多越干净，也越慢。噪声会随采样数逐渐消失。</p>
+    </div>
+
+    <div class="group">
+      <label class="field">
+        <span>路径深度 <b id="depth-val">8</b></span>
+        <input type="range" id="depth" min="1" max="12" step="1" value="8">
+      </label>
+      <p class="desc">光线最多弹几次。调到 1 就只剩直接光照。</p>
+    </div>
+
+    <div class="group">
+      <label class="field">
+        <span>光圈 <b id="aperture-val">0.02</b></span>
+        <input type="range" id="aperture" min="0" max="0.2" step="0.01" value="0.02">
+      </label>
+      <p class="desc">越大景深越浅（背景越虚）。</p>
+    </div>
+
+    <div class="group row">
+      <label class="switch">
+        <input type="checkbox" id="nee" checked>
+        <span class="track"><i></i></span>
+        <span>直接光采样</span>
+      </label>
+    </div>
+
+    <div class="group">
+      <button class="btn primary" id="render">开始渲染</button>
+      <button class="btn" id="download" disabled>保存这张图</button>
+    </div>
+
+    <div class="stats">
+      <div><b id="stat-spp">0 / 0</b><span>采样</span></div>
+      <div><b id="stat-ms">0.0s</b><span>用时</span></div>
+      <div><b id="stat-rays">0</b><span>光线</span></div>
+      <div><b id="stat-rate">0</b><span>光线/秒</span></div>
+    </div>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -314,3 +314,48 @@ def render(scene, width, height, spp=64, workers=None, seed=1, tile=64, progress
                 if progress:
                     progress(done, len(tiles), time.perf_counter() - started)
     return image
+
+# ------------------------------------------------------------------ 渐进式渲染
+def _render_chunk(job):
+    """Render one tile for a chunk of samples and return the raw sum."""
+    tile, n, chunk = job
+    x0, y0, w, h = tile
+    ctx = _CTX
+    rng = np.random.default_rng(ctx["seed"] + x0 * 7919 + y0 * 104729 + chunk * 15485863)
+    acc = np.zeros((h, w, 3), dtype=np.float32)
+    for _ in range(n):
+        o, d = camera_rays(ctx["packed"]["camera"], ctx["width"], ctx["height"],
+                           x0, y0, w, h, rng)
+        acc += trace(o, d, ctx["packed"], rng).reshape(h, w, 3)
+    return tile, acc, n
+
+
+def render_progressive(scene, width, height, spp=64, workers=None, chunks=12,
+                       seed=1, tile=64, on_frame=None):
+    """Render in ``chunks`` passes, reporting the image after each pass.
+
+    ``on_frame(samples_done, image)`` is called with a linear-space image
+    averaged over the samples finished so far.
+    """
+    from .scene import compile_scene
+
+    packed = compile_scene(scene)
+    tiles = make_tiles(width, height, tile)
+    workers = workers or mp.cpu_count()
+    acc = np.zeros((height, width, 3), dtype=np.float32)
+    done = 0
+    base, rem = divmod(spp, chunks)
+
+    with mp.Pool(workers, initializer=_init_worker,
+                 initargs=(packed, width, height, 0, seed)) as pool:
+        for c in range(chunks):
+            n = base + (1 if c < rem else 0)
+            if n <= 0:
+                continue
+            for (x0, y0, w, h), part, cnt in pool.imap_unordered(
+                    _render_chunk, [(t, n, c) for t in tiles]):
+                acc[y0:y0 + h, x0:x0 + w] += part
+            done += n
+            if on_frame is not None:
+                on_frame(done, acc / float(done))
+    return acc / float(max(done, 1))

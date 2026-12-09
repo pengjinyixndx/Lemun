@@ -74,6 +74,19 @@
 
 ---
 
+## 工作台（网页版）
+
+双击 **启动工作台.bat**（或 `python studio/app.py`），浏览器会打开一个本地页面：
+
+- 选场景（静物 / 康奈尔盒 / 霓虹 / 材质图 / 我的场景）
+- 调分辨率、采样数、路径深度、光圈，开关直接光采样
+- 点「开始渲染」，图片会**一片一片地变干净**，旁边实时显示采样数、光线数、光线/秒
+- 渲染完点「保存这张图」下载 PNG
+
+> 渲染确实发生在 Python 里，浏览器只负责显示——所以那一帧一帧的噪点收敛是真的，不是假进度条。
+
+---
+
 ## 快速开始
 
 ### 最省事：双击（Windows）
@@ -243,6 +256,10 @@ lumen/
 │   ├── chart.py        材质图
 │   └── solids.py       凸多面体工具（棱柱 / 八面体 / 金字塔）
 ├── scripts/render_gallery.py   一键渲染画廊（成图 + 对比 + 转盘 + HTML）
+├── studio/                     网页工作台：选场景、调参数、看它逐帧收敛
+│   ├── app.py                  HTTP 服务 + NDJSON 帧流
+│   └── index.html / app.js / style.css
+├── tools/studio_smoke.cjs      工作台前端的无浏览器冒烟测试
 ├── tests/test_geometry.py      11 个测试
 └── gallery/                    成图、对比图、转盘 GIF、index.html
 ```
